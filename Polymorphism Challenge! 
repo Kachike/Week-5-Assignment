@@ -1,0 +1,317 @@
+class Vehicle:
+    """
+    Base class for all vehicles demonstrating polymorphism
+    """
+    
+    def __init__(self, name, speed, capacity):
+        self.name = name
+        self.speed = speed
+        self.capacity = capacity
+        self.is_moving = False
+        self.distance_traveled = 0
+    
+    def move(self):
+        """Base move method - to be overridden by subclasses"""
+        raise NotImplementedError("Subclasses must implement move()")
+    
+    def stop(self):
+        """Stop the vehicle"""
+        if self.is_moving:
+            self.is_moving = False
+            print(f"🛑 {self.name} has stopped")
+        else:
+            print(f"ℹ️ {self.name} is already stopped")
+    
+    def get_travel_time(self, distance):
+        """Calculate travel time for given distance"""
+        if self.speed > 0:
+            time = distance / self.speed
+            return f"⏱️ {self.name} would take {time:.2f} hours for {distance} km"
+        return f"❌ {self.name} cannot move"
+    
+    def display_info(self):
+        """Display vehicle information"""
+        status = "moving 🚀" if self.is_moving else "stopped 🛑"
+        print(f"\n{'='*40}")
+        print(f"🚗 VEHICLE: {self.name}")
+        print(f"{'='*40}")
+        print(f"Status: {status}")
+        print(f"Speed: {self.speed} km/h")
+        print(f"Capacity: {self.capacity} people")
+        print(f"Distance Traveled: {self.distance_traveled} km")
+
+
+class Car(Vehicle):
+    """
+    Car class - moves by driving
+    """
+    
+    def __init__(self, name, speed, capacity, fuel_type, gear_type):
+        super().__init__(name, speed, capacity)
+        self.fuel_type = fuel_type
+        self.gear_type = gear_type
+        self.fuel_level = 100
+    
+    def move(self, distance=10):
+        """Car moves by driving"""
+        if self.fuel_level > 0:
+            self.is_moving = True
+            self.distance_traveled += distance
+            fuel_used = distance * 0.1
+            self.fuel_level = max(0, self.fuel_level - fuel_used)
+            
+            print(f"🚗 {self.name} is driving on the road! Distance: +{distance} km")
+            print(f"   Fuel: {self.fuel_level:.1f}% (-{fuel_used:.1f}%)")
+            
+            if self.fuel_level <= 0:
+                print("⛽ Out of fuel! Need to refuel.")
+                self.stop()
+        else:
+            print("⛽ Cannot drive - out of fuel!")
+    
+    def honk(self):
+        """Car-specific method"""
+        print("🚗 Honk! Honk! Get out of the way!")
+    
+    def refuel(self):
+        """Refuel the car"""
+        self.fuel_level = 100
+        print(f"⛽ {self.name} has been refueled to 100%")
+
+
+class Plane(Vehicle):
+    """
+    Plane class - moves by flying
+    """
+    
+    def __init__(self, name, speed, capacity, airline, altitude=0):
+        super().__init__(name, speed, capacity)
+        self.airline = airline
+        self.altitude = altitude
+        self.is_airborne = False
+    
+    def move(self, distance=100):
+        """Plane moves by flying"""
+        if not self.is_airborne:
+            self.take_off()
+        
+        self.is_moving = True
+        self.distance_traveled += distance
+        
+        print(f"✈️ {self.name} is flying at {self.altitude} feet! Distance: +{distance} km")
+        print(f"   Altitude: {self.altitude} feet | Airline: {self.airline}")
+    
+    def take_off(self):
+        """Plane-specific method - take off"""
+        self.is_airborne = True
+        self.altitude = 35000
+        print(f"🛫 {self.name} is taking off! Climbing to {self.altitude} feet")
+    
+    def land(self):
+        """Plane-specific method - land"""
+        self.is_airborne = False
+        self.altitude = 0
+        self.stop()
+        print(f"🛬 {self.name} has landed safely")
+    
+    def stop(self):
+        """Override stop to include landing"""
+        if self.is_airborne:
+            self.land()
+        else:
+            super().stop()
+
+
+class Boat(Vehicle):
+    """
+    Boat class - moves by sailing
+    """
+    
+    def __init__(self, name, speed, capacity, boat_type, draft):
+        super().__init__(name, speed, capacity)
+        self.boat_type = boat_type
+        self.draft = draft  # How deep the boat sits in water
+        self.is_anchored = True
+    
+    def move(self, distance=5):
+        """Boat moves by sailing"""
+        if self.is_anchored:
+            self.raise_anchor()
+        
+        self.is_moving = True
+        self.distance_traveled += distance
+        
+        print(f"⛵ {self.name} is sailing on the water! Distance: +{distance} km")
+        print(f"   Boat Type: {self.boat_type} | Draft: {self.draft}m")
+    
+    def raise_anchor(self):
+        """Boat-specific method - raise anchor"""
+        self.is_anchored = False
+        print(f"⚓ {self.name} is raising anchor - ready to sail!")
+    
+    def drop_anchor(self):
+        """Boat-specific method - drop anchor"""
+        self.is_anchored = True
+        self.stop()
+        print(f"⚓ {self.name} has dropped anchor")
+    
+    def stop(self):
+        """Override stop to include dropping anchor"""
+        if not self.is_anchored:
+            self.drop_anchor()
+        else:
+            super().stop()
+
+
+class Bicycle(Vehicle):
+    """
+    Bicycle class - moves by pedaling
+    """
+    
+    def __init__(self, name, speed, capacity, bicycle_type, gears):
+        super().__init__(name, speed, capacity)
+        self.bicycle_type = bicycle_type
+        self.gears = gears
+        self.current_gear = 1
+        self.rider_energy = 100
+    
+    def move(self, distance=2):
+        """Bicycle moves by pedaling"""
+        if self.rider_energy > 0:
+            self.is_moving = True
+            self.distance_traveled += distance
+            energy_used = distance * 5
+            self.rider_energy = max(0, self.rider_energy - energy_used)
+            
+            print(f"🚴 {self.name} is pedaling on the path! Distance: +{distance} km")
+            print(f"   Rider Energy: {self.rider_energy:.1f}% (-{energy_used:.1f}%)")
+            print(f"   Gear: {self.current_gear}/{self.gears}")
+            
+            if self.rider_energy <= 0:
+                print("😫 Rider is exhausted! Need to rest.")
+                self.stop()
+        else:
+            print("😫 Cannot pedal - rider is exhausted!")
+    
+    def change_gear(self, new_gear):
+        """Bicycle-specific method - change gears"""
+        if 1 <= new_gear <= self.gears:
+            self.current_gear = new_gear
+            print(f"⚙️ {self.name} changed to gear {new_gear}")
+        else:
+            print(f"❌ Invalid gear. Must be between 1 and {self.gears}")
+    
+    def rest(self):
+        """Bicycle-specific method - rest to regain energy"""
+        self.rider_energy = 100
+        print(f"💤 Rider is fully rested! Energy: 100%")
+
+
+class Rocket(Vehicle):
+    """
+    Rocket class - moves by launching into space
+    """
+    
+    def __init__(self, name, speed, capacity, mission, stage=1):
+        super().__init__(name, speed, capacity)
+        self.mission = mission
+        self.stage = stage
+        self.orbit_altitude = 0
+        self.is_in_space = False
+    
+    def move(self, distance=1000):
+        """Rocket moves by launching into space"""
+        if not self.is_in_space:
+            self.launch()
+        
+        self.is_moving = True
+        self.distance_traveled += distance
+        
+        print(f"🚀 {self.name} is traveling through space! Distance: +{distance} km")
+        print(f"   Mission: {self.mission} | Orbit: {self.orbit_altitude} km")
+        print(f"   Stage: {self.stage} | Speed: {self.speed} km/h (Wow!)")
+    
+    def launch(self):
+        """Rocket-specific method - launch sequence"""
+        print("🔟 Starting countdown: 10... 9... 8... 7... 6... 5... 4... 3... 2... 1...")
+        print("🛫 LIFTOFF! Rocket is launching!")
+        self.is_in_space = True
+        self.orbit_altitude = 400  # Low Earth Orbit
+        self.stage = 2
+    
+    def deploy_satellite(self, satellite_name):
+        """Rocket-specific method - deploy satellite"""
+        print(f"🛰️ {self.name} is deploying {satellite_name} into orbit!")
+        self.stage = 3
+    
+    def stop(self):
+        """Rocket doesn't really 'stop' in space!"""
+        print("🌌 In space, no one can hear you stop! Rocket continues orbiting...")
+
+
+def demonstrate_polymorphism():
+    """
+    Main function to demonstrate polymorphism with different vehicles
+    """
+    print("\n🎭 ACTIVITY 2: POLYMORPHISM CHALLENGE")
+    print("=" * 60)
+    print("Different vehicles implementing move() differently!")
+    print("=" * 60)
+    
+    # Create different vehicles
+    vehicles = [
+        Car("Toyota Camry", 120, 5, "Gasoline", "Automatic"),
+        Plane("Boeing 747", 900, 416, "Delta Airlines"),
+        Boat("Sailboat Freedom", 25, 8, "Sailboat", 1.5),
+        Bicycle("Mountain Bike X1", 30, 1, "Mountain Bike", 21),
+        Rocket("Falcon 9", 28000, 7, "Satellite Deployment")
+    ]
+    
+    # Demonstrate polymorphism - same method, different behaviors
+    print("\n🚀 POLYMORPHISM IN ACTION: All vehicles using move()")
+    print("-" * 50)
+    
+    for i, vehicle in enumerate(vehicles, 1):
+        print(f"\n{i}. {type(vehicle).__name__}:")
+        vehicle.move()
+        vehicle.display_info()
+    
+    # Test specific vehicle methods
+    print("\n🔧 VEHICLE-SPECIFIC METHODS:")
+    print("-" * 50)
+    
+    # Car specific
+    vehicles[0].honk()
+    vehicles[0].refuel()
+    
+    # Plane specific
+    vehicles[1].take_off()
+    vehicles[1].land()
+    
+    # Boat specific
+    vehicles[2].raise_anchor()
+    vehicles[2].drop_anchor()
+    
+    # Bicycle specific
+    vehicles[3].change_gear(5)
+    vehicles[3].rest()
+    
+    # Rocket specific
+    vehicles[4].deploy_satellite("Hubble Space Telescope")
+    
+    # Demonstrate travel time calculations
+    print("\n⏱️ TRAVEL TIME COMPARISON (500 km distance):")
+    print("-" * 50)
+    for vehicle in vehicles:
+        print(vehicle.get_travel_time(500))
+    
+    # Fun challenge: Make all vehicles move together
+    print("\n🏁 GRAND RACE: All vehicles moving together!")
+    print("-" * 50)
+    for vehicle in vehicles:
+        vehicle.move()
+        print("---")
+
+
+if __name__ == "__main__":
+    demonstrate_polymorphism()
